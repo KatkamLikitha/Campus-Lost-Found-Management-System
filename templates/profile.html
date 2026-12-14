@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile | CampusFind{% endblock %}
+
+{% block content %}
+<section class="container profile-section">
+    <a href="{% url 'dashboard' %}" class="profile-back-link">Back to dashboard</a>
+
+    <header class="profile-heading">
+        <span class="hero-tag dark-tag">YOUR ACCOUNT</span>
+        <h1>My Profile</h1>
+        <p>Your student contact and campus information.</p>
+    </header>
+
+    <article class="profile-card">
+        <div class="profile-identity">
+            <div class="profile-avatar" aria-hidden="true">{{ student.name|first|upper }}</div>
+            <div>
+                <span class="profile-label">STUDENT PROFILE</span>
+                <h2>{{ student.name }}</h2>
+                <p>{{ student.department }}{% if student.roll_number %} <span aria-hidden="true">·</span> {{ student.roll_number }}{% endif %}</p>
+            </div>
+        </div>
+
+        <div class="profile-details">
+            <div class="profile-detail">
+                <span>Email address</span>
+                <strong>{{ student.email }}</strong>
+            </div>
+            <div class="profile-detail">
+                <span>Mobile number</span>
+                <strong>{{ student.mobile }}</strong>
+            </div>
+            <div class="profile-detail">
+                <span>Department</span>
+                <strong>{{ student.department }}</strong>
+            </div>
+            <div class="profile-detail">
+                <span>Roll number</span>
+                <strong>{{ student.roll_number }}</strong>
+            </div>
+        </div>
+
+        <div class="profile-actions">
+            <a href="{% url 'dashboard' %}" class="btn btn-light">Back to dashboard</a>
+            <a href="{% url 'report_item' %}" class="btn btn-primary">Report an item</a>
+        </div>
+    </article>
+</section>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends 'admin/admin_base.html' %}
+
+{% block title %}Manage Students | CampusFind Admin{% endblock %}
+{% block breadcrumb %}Students{% endblock %}
+
+{% block admin_content %}
+<header class="page-title-row">
+    <div><span class="eyebrow">CAMPUS DIRECTORY</span><h1>Manage students</h1><p>Browse registered students and their CampusFind activity.</p></div>
+    <span class="page-count">{{ total_count }} student{{ total_count|pluralize }}</span>
+</header>
+<section class="admin-card table-card">
+    <form class="table-toolbar filter-toolbar" method="get">
+        <div class="table-search"><i class="bi bi-search"></i><input type="search" name="q" value="{{ query }}" placeholder="Search name or roll number..." aria-label="Search students"></div>
+        <select class="admin-select" name="department" aria-label="Filter by department">
+            <option value="">All departments</option>
+            {% for value in departments %}<option value="{{ value }}" {% if selected_department == value %}selected{% endif %}>{{ value }}</option>{% endfor %}
+        </select>
+        <button class="btn btn-gradient btn-sm" type="submit">Apply filters</button>
+        {% if query or selected_department %}<a class="clear-filters" href="{% url 'admin_students' %}">Clear</a>{% endif %}
+    </form>
+    <div class="table-responsive">
+        <table class="table admin-table align-middle mb-0">
+            <thead><tr><th>Student</th><th>Email</th><th>Mobile</th><th>Department</th><th>Roll Number</th><th>Registered</th><th></th></tr></thead>
+            <tbody>
+            {% for student in students %}
+                <tr>
+                    <td><a class="person-cell" href="{% url 'admin_student_detail' student.pk %}"><span class="table-avatar">{{ student.name|first|upper }}</span><strong>{{ student.name }}</strong></a></td>
+                    <td>{{ student.email }}</td><td>{{ student.mobile }}</td>
+                    <td><span class="department-pill">{{ student.department }}</span></td>
+                    <td>{{ student.roll_number }}</td><td>{{ student.created_at|date:"M j, Y" }}</td>
+                    <td class="text-end"><a class="icon-action" href="{% url 'admin_student_detail' student.pk %}" aria-label="View student"><i class="bi bi-arrow-up-right"></i></a></td>
+                </tr>
+            {% empty %}<tr><td colspan="7"><div class="empty-admin-state"><i class="bi bi-people"></i><strong>No students found</strong><p>Try a different search or department.</p></div></td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include 'admin/_pagination.html' %}
+</section>
+{% endblock %}

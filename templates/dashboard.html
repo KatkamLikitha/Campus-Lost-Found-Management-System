@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard | CampusFind{% endblock %}
+
+{% block content %}
+<section class="container dashboard-section">
+    <div class="section-top">
+        <div>
+            <span class="hero-tag dark-tag">MY ACCOUNT</span>
+            <h2>Student Dashboard</h2>
+        </div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h3>{{ my_reports }}</h3>
+            <p>My Reported Items</p>
+        </div>
+        <div class="stat-card">
+            <h3>{{ total_available }}</h3>
+            <p>Total Available Items</p>
+        </div>
+        <div class="stat-card">
+            <h3>{{ my_claims_count }}</h3>
+            <p>My Submitted Claims</p>
+        </div>
+        <div class="stat-card">
+            <h3>{{ approved_claims }}</h3>
+            <p>Approved Claims</p>
+        </div>
+        <div class="stat-card">
+            <h3>{{ returned_items }}</h3>
+            <p>Returned Items</p>
+        </div>
+    </div>
+
+    <div class="dashboard-profile">
+        <h3>Profile Summary</h3>
+        <p><strong>Name:</strong> {{ student.name }}</p>
+        <p><strong>Department:</strong> {{ student.department }}</p>
+        <p><strong>Roll Number:</strong> {{ student.roll_number }}</p>
+    </div>
+
+    <div class="action-grid">
+        <a href="/report/" class="btn btn-primary">Report Lost / Found Item</a>
+        <a href="/items/" class="btn btn-light">View All Items</a>
+        <a href="/search/" class="btn btn-light">Search Items</a>
+        <a href="/my-claims/" class="btn btn-light">My Claims</a>
+        <a href="/profile/" class="btn btn-light">My Profile</a>
+    </div>
+</section>
+{% endblock %}

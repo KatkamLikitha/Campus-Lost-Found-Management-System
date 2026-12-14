@@ -1,0 +1,67 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Manage Claims | CampusFind{% endblock %}
+
+{% block content %}
+
+<section class="container browse-page">
+    <div class="page-heading">
+        <span class="hero-tag dark-tag">ADMINISTRATION</span>
+        <h1>Manage Claims</h1>
+        <p>Review submitted recovery requests and update their status.</p>
+    </div>
+
+    <div class="claims-list">
+        {% for claim in claims %}
+            <article class="claim-card">
+                <div class="claim-header">
+                    <div>
+                        <h3>{{ claim.item.item_name }}</h3>
+                        <p>{{ claim.claim_description }}</p>
+                    </div>
+
+                    <span class="claim-status">
+                        {{ claim.status }}
+                    </span>
+                </div>
+
+                <div class="claim-meta">
+                    <span>Student: {{ claim.student.name }}</span>
+                    <span>Contact: {{ claim.contact_number }}</span>
+                    <span>Item location: {{ claim.item.location }}</span>
+                </div>
+
+                {% if claim.status == 'Pending' %}
+                    <div class="claim-actions">
+                        <form method="post"
+                              action="{% url 'update_claim' claim.id %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="approve">
+                            <button type="submit" class="btn btn-primary">
+                                Approve Claim
+                            </button>
+                        </form>
+
+                        <form method="post"
+                              action="{% url 'update_claim' claim.id %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="reject">
+                            <button type="submit" class="btn btn-danger">
+                                Reject Claim
+                            </button>
+                        </form>
+                    </div>
+                {% endif %}
+            </article>
+        {% empty %}
+            <div class="empty-state">
+                <div class="empty-icon">✓</div>
+                <h3>No claims to review</h3>
+                <p>Submitted claims will appear here.</p>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+{% endblock %}

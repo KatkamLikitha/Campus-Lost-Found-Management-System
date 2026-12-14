@@ -1,0 +1,63 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}CampusFind | Lost & Found{% endblock %}</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=10">
+</head>
+<body>
+
+<header class="navbar">
+    <div class="nav-inner">
+        <a href="/" class="brand">
+            <span class="brand-icon">Q</span>
+            <span>CampusFind</span>
+        </a>
+
+        <nav class="nav-links">
+            <a href="/">Home</a>
+            <a href="/items/">Browse Items</a>
+            {% if not user.is_authenticated or user.student_profile and not user.is_staff and not user.is_superuser %}
+                <a href="/report/" class="report-btn">＋ Report Item</a>
+            {% endif %}
+            {% if user.is_authenticated %}
+                {% if user.is_staff or user.is_superuser %}
+                    <a href="/admin-dashboard/">Admin Panel</a>
+                {% elif user.student_profile %}
+                    <a href="/dashboard/">Dashboard</a>
+                    <a href="/my-claims/">My Claims</a>
+                    <a href="/profile/">Profile</a>
+                {% endif %}
+                <a href="/logout/">Logout</a>
+            {% else %}
+                <a href="/login/">Login</a>
+                <a href="/register/">Register</a>
+                <a href="{% url 'admin_dashboard' %}">Admin Panel</a>
+            {% endif %}
+        </nav>
+    </div>
+</header>
+
+<main>
+    {% block content %}
+    {% endblock %}
+</main>
+
+<footer class="footer">
+    <div class="footer-content">
+        <a href="/" class="footer-brand">
+            <span class="brand-icon">Q</span>
+            CampusFind
+        </a>
+
+        <p>Helping campus communities reconnect with their belongings.</p>
+        <p class="copyright">© {% now "Y" %} CampusFind. All rights reserved.</p>
+    </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,67 @@
+
+{% extends 'base.html' %}
+
+{% block title %}{{ item.item_name }} | CampusFind{% endblock %}
+
+{% block content %}
+
+<section class="container detail-page">
+    <a href="/items/" class="back-link">← Back to Browse Items</a>
+
+    <article class="detail-card">
+        <div class="detail-top">
+            <span class="item-badge {% if item.item_type == 'Found' %}badge-found{% endif %}">
+                {{ item.item_type }}
+            </span>
+
+            <span class="status-text">{{ item.status }}</span>
+        </div>
+
+        <div class="detail-image">
+            {% if item.image %}
+                <img src="{{ item.image.url }}" alt="{{ item.item_name }}">
+            {% else %}
+                <span>📦</span>
+            {% endif %}
+        </div>
+
+        <h1>{{ item.item_name }}</h1>
+
+        <span class="category-chip">{{ item.category }}</span>
+
+        <p class="detail-description">{{ item.description }}</p>
+
+        <div class="detail-info">
+            <div>
+                <span>Location</span>
+                <strong>{{ item.location }}</strong>
+            </div>
+
+            <div>
+                <span>Reported Date</span>
+                <strong>{{ item.item_date|date:"F d, Y" }}</strong>
+            </div>
+
+            <div>
+                <span>Reported By</span>
+                <strong>{{ item.student.name }}</strong>
+            </div>
+        </div>
+
+        {% if can_submit_claims and item.status == 'Available' %}
+            <a href="/claim/{{ item.id }}/" class="btn btn-primary full-btn">
+                Claim This Item
+            </a>
+        {% elif item.status == 'Available' %}
+            <p class="returned-notice">Only registered students can claim items.</p>
+        {% else %}
+            <p class="returned-notice">This item is not currently available to claim.</p>
+        {% endif %}
+
+        <a href="/items/" class="btn btn-light full-btn">
+            Browse Other Items
+        </a>
+    </article>
+</section>
+
+{% endblock %}

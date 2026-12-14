@@ -1,0 +1,61 @@
+{% extends 'admin/admin_base.html' %}
+
+{% block title %}Manage Claims | CampusFind Admin{% endblock %}
+{% block breadcrumb %}Claims{% endblock %}
+
+{% block admin_content %}
+<header class="page-title-row">
+    <div><span class="eyebrow">CLAIMS WORKSPACE</span><h1>Manage claims</h1><p>Review and resolve student item recovery requests.</p></div>
+    <span class="page-count">{{ total_count }} result{{ total_count|pluralize }}</span>
+</header>
+
+<nav class="status-tabs" aria-label="Claim status">
+    <a class="{% if selected_status == 'Pending' %}active{% endif %}" href="{% url 'admin_claims' %}">Pending <span>{{ status_counts.Pending }}</span></a>
+    <a class="{% if selected_status == 'Approved' %}active{% endif %}" href="{% url 'admin_claims_status' 'Approved' %}">Approved <span>{{ status_counts.Approved }}</span></a>
+    <a class="{% if selected_status == 'Rejected' %}active{% endif %}" href="{% url 'admin_claims_status' 'Rejected' %}">Rejected <span>{{ status_counts.Rejected }}</span></a>
+</nav>
+
+<section class="admin-card table-card">
+    <form class="table-toolbar" method="get">
+        <div class="table-search"><i class="bi bi-search"></i><input type="search" name="q" value="{{ query }}" placeholder="Search student, roll number or item..." aria-label="Search claims"></div>
+        <span class="toolbar-count">{{ total_count }} claim{{ total_count|pluralize }}</span>
+    </form>
+    <div class="table-responsive">
+        <table class="table admin-table align-middle mb-0">
+            <thead><tr><th>Claim ID</th><th>Student</th><th>Item</th><th>Category</th><th>Claim description</th><th>Contact</th><th>Submitted</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+            {% for claim in claims %}
+                <tr>
+                    <td><a class="table-primary-link" href="{% url 'admin_claim_detail' claim.pk %}">#{{ claim.pk }}</a></td>
+                    <td><a class="table-primary-link" href="{% url 'admin_student_detail' claim.student_id %}">{{ claim.student.name }}</a><small class="table-secondary">{{ claim.student.roll_number }}</small></td>
+                    <td><a class="table-primary-link" href="{% url 'admin_item_detail' claim.item_id %}">{{ claim.item.item_name }}</a></td>
+                    <td>{{ claim.item.category }}</td>
+                    <td><span class="claim-description-cell">{{ claim.claim_description|truncatechars:76 }}</span></td>
+                    <td>{{ claim.contact_number }}</td>
+                    <td>{{ claim.created_at|date:"M j, Y" }}<small class="table-secondary">{{ claim.created_at|date:"g:i A" }}</small></td>
+                    <td><span class="status-pill status-{{ claim.status|lower }}">{{ claim.status }}</span></td>
+                    <td class="text-end">
+                        <div class="row-actions">
+                            <a class="icon-action" href="{% url 'admin_claim_detail' claim.pk %}" title="View claim" aria-label="View claim"><i class="bi bi-eye"></i></a>
+                            {% if claim.status == 'Pending' %}
+                                <form method="post" action="{% url 'update_claim' claim.pk %}" data-confirm="Approve this claim? This will mark the item as returned and reject other pending claims for it.">
+                                    {% csrf_token %}<input type="hidden" name="action" value="approve">
+                                    <button class="icon-action action-approve" type="submit" title="Approve" aria-label="Approve"><i class="bi bi-check-lg"></i></button>
+                                </form>
+                                <form method="post" action="{% url 'update_claim' claim.pk %}" data-confirm="Reject this claim?">
+                                    {% csrf_token %}<input type="hidden" name="action" value="reject">
+                                    <button class="icon-action action-reject" type="submit" title="Reject" aria-label="Reject"><i class="bi bi-x-lg"></i></button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="9"><div class="empty-admin-state"><i class="bi bi-inbox"></i><strong>No {{ selected_status|lower }} claims</strong><p>Claims matching this view will appear here.</p></div></td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include 'admin/_pagination.html' %}
+</section>
+{% endblock %}

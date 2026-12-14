@@ -1,0 +1,126 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Browse Items | CampusFind{% endblock %}
+
+{% block content %}
+
+<section class="container browse-page">
+    <div class="section-top browse-heading">
+        <div>
+            <span class="hero-tag dark-tag">CAMPUS INVENTORY</span>
+            <h1>Lost & Found Items</h1>
+            <p>Find missing belongings or help someone recover theirs.</p>
+        </div>
+
+        {% if not user.is_authenticated or can_submit_claims %}
+            <a href="/report/" class="report-btn">＋ Report Item</a>
+        {% endif %}
+    </div>
+
+    <form method="get" action="/items/" class="filter-panel">
+        <div class="filter-search">
+            <input type="text" name="q" value="{{ query|default:'' }}"
+                   placeholder="Search item name, category or location...">
+            <button type="submit" class="report-btn">Search</button>
+        </div>
+
+        <div class="filter-options">
+            <select name="type">
+                <option value="">All Types</option>
+                <option value="Lost" {% if selected_type == 'Lost' %}selected{% endif %}>Lost</option>
+                <option value="Found" {% if selected_type == 'Found' %}selected{% endif %}>Found</option>
+            </select>
+
+            <select name="category">
+                <option value="">All Categories</option>
+                {% for group_label, group_categories in categories %}
+                    <optgroup label="{{ group_label }}">
+                        {% for value, label in group_categories %}
+                            <option value="{{ value }}"
+                                {% if selected_category == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </optgroup>
+                {% endfor %}
+            </select>
+
+            <select name="status">
+                <option value="">All Statuses</option>
+                <option value="Available" {% if selected_status == 'Available' %}selected{% endif %}>Available</option>
+                <option value="Returned" {% if selected_status == 'Returned' %}selected{% endif %}>Returned</option>
+            </select>
+
+            <a href="/items/" class="clear-link">Clear Filters</a>
+        </div>
+    </form>
+
+    <div class="results-header">
+        <h2>Reported Items</h2>
+        <span>{{ items|length }} items</span>
+    </div>
+
+    <div class="recent-grid browse-grid">
+        {% for item in items %}
+            <article class="recent-card browse-card">
+                <div class="item-image">
+                    <span class="item-badge {% if item.item_type == 'Found' %}badge-found{% endif %}">
+                        {{ item.item_type }}
+                    </span>
+
+                    {% if item.image %}
+                        <img class="item-photo" src="{{ item.image.url }}" alt="{{ item.item_name }}">
+                    {% else %}
+                        <span class="item-placeholder">📦</span>
+                    {% endif %}
+                </div>
+
+                <div class="recent-card-content">
+                    <h3>{{ item.item_name }}</h3>
+
+                    <p class="item-description">
+                        {{ item.description|truncatewords:18 }}
+                    </p>
+
+                    <div class="item-meta vertical-meta">
+                        <span>⌖ {{ item.location }}</span>
+                        <span>▦ {{ item.item_date|date:"M d, Y" }}</span>
+                        <span>♙ {{ item.student.name }}</span>
+                    </div>
+
+                    <div class="card-bottom">
+                        <span class="category-chip">{{ item.category }}</span>
+                        <span class="status-text {% if item.status == 'Returned' %}returned-text{% endif %}">
+                            {{ item.status }}
+                        </span>
+                    </div>
+
+                    <a href="/items/{{ item.id }}/" class="btn btn-primary full-btn">
+                        View Details
+                    </a>
+
+                    {% if can_submit_claims and item.status == 'Available' %}
+                        <a href="/claim/{{ item.id }}/" class="btn btn-light full-btn">
+                            Claim Item
+                        </a>
+                    {% endif %}
+                </div>
+            </article>
+        {% empty %}
+            <div class="empty-state">
+                <div class="empty-icon">🔍</div>
+                {% if query %}
+                    <h3>Item not found</h3>
+                    <p>No item matching "{{ query }}" is in Browse Items. Try another name or clear the search.</p>
+                {% else %}
+                    <h3>No items found</h3>
+                    <p>Try changing your filters or clearing them.</p>
+                {% endif %}
+                <a href="/items/" class="report-btn">View All Items</a>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+{% endblock %}

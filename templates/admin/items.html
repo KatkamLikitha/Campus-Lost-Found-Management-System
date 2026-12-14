@@ -1,0 +1,57 @@
+{% extends 'admin/admin_base.html' %}
+
+{% block title %}Manage Items | CampusFind Admin{% endblock %}
+{% block breadcrumb %}Items{% endblock %}
+
+{% block admin_content %}
+<header class="page-title-row">
+    <div><span class="eyebrow">ITEM INVENTORY</span><h1>Manage items</h1><p>Search, review, and moderate campus item reports.</p></div>
+    <span class="page-count">{{ total_count }} result{{ total_count|pluralize }} <span class="count-divider">·</span> {{ returned_count }} returned</span>
+</header>
+<section class="admin-card table-card">
+    <form class="table-toolbar item-filter-toolbar" method="get">
+        <div class="table-search"><i class="bi bi-search"></i><input type="search" name="q" value="{{ query }}" placeholder="Search item, description or reporter..." aria-label="Search items"></div>
+        <select class="admin-select" name="category" aria-label="Filter by category">
+            <option value="">All categories</option>
+            {% for group, group_categories in categories %}
+                <optgroup label="{{ group }}">
+                    {% for value, label in group_categories %}<option value="{{ value }}" {% if selected_category == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+                </optgroup>
+            {% endfor %}
+        </select>
+        <select class="admin-select" name="type" aria-label="Filter by item type">
+            <option value="">Lost &amp; Found</option>
+            <option value="Lost" {% if selected_type == 'Lost' %}selected{% endif %}>Lost</option>
+            <option value="Found" {% if selected_type == 'Found' %}selected{% endif %}>Found</option>
+        </select>
+        <select class="admin-select" name="status" aria-label="Filter by status">
+            <option value="">All statuses</option>
+            <option value="Available" {% if selected_status == 'Available' %}selected{% endif %}>Available</option>
+            <option value="Claim Pending" {% if selected_status == 'Claim Pending' %}selected{% endif %}>Claim pending</option>
+            <option value="Returned" {% if selected_status == 'Returned' %}selected{% endif %}>Returned</option>
+        </select>
+        <button class="btn btn-gradient btn-sm" type="submit">Filter</button>
+        {% if query or selected_category or selected_type or selected_status %}<a class="clear-filters" href="{% url 'admin_items' %}">Clear</a>{% endif %}
+    </form>
+    <div class="table-responsive">
+        <table class="table admin-table align-middle mb-0">
+            <thead><tr><th>Item</th><th>Category</th><th>Type</th><th>Reported by</th><th>Location</th><th>Reported</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            {% for item in items %}
+                <tr>
+                    <td><a class="table-primary-link" href="{% url 'admin_item_detail' item.pk %}">#{{ item.pk }} · {{ item.item_name }}</a><small class="table-secondary">{{ item.description|truncatechars:52 }}</small></td>
+                    <td>{{ item.category }}</td>
+                    <td><span class="type-pill type-{{ item.item_type|lower }}">{{ item.item_type }}</span></td>
+                    <td><a class="table-primary-link" href="{% url 'admin_student_detail' item.student_id %}">{{ item.student.name }}</a><small class="table-secondary">{{ item.student.roll_number }}</small></td>
+                    <td>{{ item.location|truncatechars:26 }}</td>
+                    <td>{{ item.reported_at|date:"M j, Y" }}</td>
+                    <td><span class="status-pill status-{{ item.status|slugify }}">{{ item.status }}</span></td>
+                    <td class="text-end"><a class="icon-action" href="{% url 'admin_item_detail' item.pk %}" aria-label="View item"><i class="bi bi-arrow-up-right"></i></a></td>
+                </tr>
+            {% empty %}<tr><td colspan="8"><div class="empty-admin-state"><i class="bi bi-box-seam"></i><strong>No items found</strong><p>Try changing your search or filters.</p></div></td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include 'admin/_pagination.html' %}
+</section>
+{% endblock %}

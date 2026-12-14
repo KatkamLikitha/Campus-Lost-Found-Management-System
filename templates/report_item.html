@@ -1,0 +1,91 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Report Item | CampusFind{% endblock %}
+
+{% block content %}
+
+<section class="report-page">
+    <div class="report-form-card">
+        <div class="report-heading">
+            <span class="hero-tag dark-tag">HELP YOUR COMMUNITY</span>
+            <h1>Report an Item</h1>
+            <p>Help your campus community by reporting a lost or found item.</p>
+        </div>
+
+        <div class="type-toggle">
+            <button type="button" class="toggle-btn active" data-type="Lost">
+                🔎 I Lost Something
+            </button>
+
+            <button type="button" class="toggle-btn" data-type="Found">
+                📦 I Found Something
+            </button>
+        </div>
+
+        
+<form method="post" id="report-form" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <div class="form-grid">
+        {% for field in form %}
+            <div class="form-field {% if field.name == 'item_type' %}type-field{% endif %}">
+                {{ field.label_tag }}
+
+                {{ field }}
+
+                {% for error in field.errors %}
+                    <span class="field-error">{{ error }}</span>
+                {% endfor %}
+            </div>
+        {% endfor %}
+    </div>
+
+    <button type="submit" class="report-submit" id="report-submit">
+        Post Item
+    </button>
+</form>
+
+    </div>
+</section>
+
+<script>
+    const toggleButtons = document.querySelectorAll('.toggle-btn');
+    const typeSelect = document.querySelector('#id_item_type');
+    const submitButton = document.querySelector('#report-submit');
+
+    function selectType(type) {
+        if (typeSelect) {
+            typeSelect.value = type;
+        }
+
+        toggleButtons.forEach(button => {
+            button.classList.toggle(
+                'active',
+                button.dataset.type === type
+            );
+        });
+
+        submitButton.textContent = `Post ${type} Item`;
+    }
+
+    toggleButtons.forEach(button => {
+        button.addEventListener('click', function () {
+            selectType(this.dataset.type);
+        });
+    });
+
+    const initialType = new URLSearchParams(
+        window.location.search
+    ).get('type');
+
+    if (initialType === 'Found' || initialType === 'Lost') {
+        selectType(initialType);
+    } else if (typeSelect && typeSelect.value) {
+        selectType(typeSelect.value);
+    } else {
+        selectType('Lost');
+    }
+</script>
+
+{% endblock %}

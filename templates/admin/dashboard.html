@@ -1,0 +1,91 @@
+{% extends 'admin/admin_base.html' %}
+
+{% block title %}Admin Dashboard | CampusFind{% endblock %}
+{% block breadcrumb %}Dashboard{% endblock %}
+
+{% block admin_content %}
+<section class="welcome-panel">
+    <div>
+        <span class="eyebrow">CAMPUSFIND OVERVIEW</span>
+        <h1>Welcome back, Admin!</h1>
+        <p>Manage your campus lost and found activities from one place.</p>
+        <div class="welcome-date"><i class="bi bi-calendar3"></i> {% now "l, F j, Y" %}</div>
+    </div>
+    <a class="btn btn-gradient" href="{% url 'admin_claims' %}">
+        <i class="bi bi-inbox"></i> Review pending claims
+    </a>
+    <div class="welcome-orb welcome-orb-one"></div>
+    <div class="welcome-orb welcome-orb-two"></div>
+</section>
+
+<section class="stats-grid-admin" aria-label="Campus statistics">
+    <article class="stat-tile stat-violet">
+        <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+        <div class="stat-label">Total Students</div>
+        <div class="stat-value">{{ total_students }}</div>
+        <div class="stat-caption">Registered campus members</div>
+    </article>
+    <article class="stat-tile stat-blue">
+        <div class="stat-icon"><i class="bi bi-box-seam-fill"></i></div>
+        <div class="stat-label">Reported Items</div>
+        <div class="stat-value">{{ total_items }}</div>
+        <div class="stat-caption">All item reports</div>
+    </article>
+    <article class="stat-tile stat-rose">
+        <div class="stat-icon"><i class="bi bi-search"></i></div>
+        <div class="stat-label">Lost Items</div>
+        <div class="stat-value">{{ lost_items }}</div>
+        <div class="stat-caption">Reported as lost</div>
+    </article>
+    <article class="stat-tile stat-teal">
+        <div class="stat-icon"><i class="bi bi-hand-index-thumb-fill"></i></div>
+        <div class="stat-label">Found Items</div>
+        <div class="stat-value">{{ found_items }}</div>
+        <div class="stat-caption">Reported as found</div>
+    </article>
+    <article class="stat-tile stat-amber">
+        <div class="stat-icon"><i class="bi bi-hourglass-split"></i></div>
+        <div class="stat-label">Pending Claims</div>
+        <div class="stat-value">{{ pending_claims }}</div>
+        <div class="stat-caption">Waiting for review</div>
+    </article>
+    <article class="stat-tile stat-green">
+        <div class="stat-icon"><i class="bi bi-box2-heart-fill"></i></div>
+        <div class="stat-label">Returned Items</div>
+        <div class="stat-value">{{ returned_items }}</div>
+        <div class="stat-caption">Successfully reunited</div>
+    </article>
+</section>
+
+<section class="dashboard-panels">
+    <article class="admin-card activity-card">
+        <div class="card-heading">
+            <div><h2>Recent activity</h2><p>The latest updates across your campus</p></div>
+            <a href="{% url 'admin_analytics' %}" class="text-link">View analytics <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="activity-timeline">
+            {% for activity in recent_activities %}
+                <a class="activity-row" href="{% url activity.url activity.pk %}">
+                    <span class="activity-marker activity-{{ activity.kind }}">
+                        {% if activity.kind == 'student' %}<i class="bi bi-person-plus"></i>
+                        {% elif activity.kind == 'item' %}<i class="bi bi-box"></i>
+                        {% else %}<i class="bi bi-clipboard-check"></i>{% endif %}
+                    </span>
+                    <span class="activity-copy"><strong>{{ activity.title }}</strong><small>{{ activity.detail }}</small></span>
+                    <time>{{ activity.date|timesince }} ago</time>
+                </a>
+            {% empty %}
+                <div class="empty-admin-state"><i class="bi bi-activity"></i><p>Activity will appear here as students report items and claims.</p></div>
+            {% endfor %}
+        </div>
+    </article>
+
+    <aside class="admin-card quick-links-card">
+        <div class="card-heading"><div><h2>Quick actions</h2><p>Jump into your workspace</p></div></div>
+        <a class="quick-link" href="{% url 'admin_claims' %}"><span class="quick-icon"><i class="bi bi-clipboard2-check"></i></span><span><strong>Review claims</strong><small>{{ pending_claims }} pending review</small></span><i class="bi bi-chevron-right"></i></a>
+        <a class="quick-link" href="{% url 'admin_students' %}"><span class="quick-icon"><i class="bi bi-people"></i></span><span><strong>Manage students</strong><small>Browse registered students</small></span><i class="bi bi-chevron-right"></i></a>
+        <a class="quick-link" href="{% url 'admin_items' %}"><span class="quick-icon"><i class="bi bi-box-seam"></i></span><span><strong>Manage items</strong><small>Search campus reports</small></span><i class="bi bi-chevron-right"></i></a>
+        <a class="quick-link" href="{% url 'admin_analytics' %}"><span class="quick-icon"><i class="bi bi-bar-chart"></i></span><span><strong>View analytics</strong><small>Explore reporting trends</small></span><i class="bi bi-chevron-right"></i></a>
+    </aside>
+</section>
+{% endblock %}

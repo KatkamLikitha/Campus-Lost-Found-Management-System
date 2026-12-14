@@ -1,0 +1,43 @@
+{% extends 'admin/admin_base.html' %}
+
+{% block title %}{{ item.item_name }} | CampusFind Admin{% endblock %}
+{% block breadcrumb %}<a href="{% url 'admin_items' %}">Items</a> / {{ item.item_name }}{% endblock %}
+
+{% block admin_content %}
+<a class="back-to-list" href="{% url 'admin_items' %}"><i class="bi bi-arrow-left"></i> Back to items</a>
+<header class="page-title-row">
+    <div><span class="eyebrow">ITEM REPORT #{{ item.pk }}</span><h1>{{ item.item_name }}</h1><p>Reported {{ item.reported_at|date:"F j, Y" }} by {{ item.student.name }}.</p></div>
+    <div class="title-actions"><span class="status-pill status-{{ item.status|slugify }}">{{ item.status }}</span>
+        <form method="post" action="{% url 'admin_delete_item' item.pk %}" data-confirm="Delete this item and its associated claims? This cannot be undone.">
+            {% csrf_token %}<button class="btn btn-danger btn-sm" type="submit"><i class="bi bi-trash3"></i> Delete item</button>
+        </form>
+    </div>
+</header>
+<section class="detail-panels">
+    <article class="admin-card detail-info-card">
+        <div class="card-heading"><div><h2>Report details</h2><p>Information provided with the item report</p></div><span class="type-pill type-{{ item.item_type|lower }}">{{ item.item_type }}</span></div>
+        {% if item.image %}<img class="admin-item-photo" src="{{ item.image.url }}" alt="{{ item.item_name }}">{% endif %}
+        <p class="item-full-description">{{ item.description }}</p>
+        <dl class="info-list">
+            <div><dt>Category</dt><dd>{{ item.category }}</dd></div>
+            <div><dt>Location</dt><dd>{{ item.location }}{% if item.exact_spot %} · {{ item.exact_spot }}{% endif %}</dd></div>
+            <div><dt>Item date</dt><dd>{{ item.item_date|date:"F j, Y" }}</dd></div>
+            <div><dt>Reported date</dt><dd>{{ item.reported_at|date:"F j, Y, g:i A" }}</dd></div>
+            {% if item.color %}<div><dt>Color</dt><dd>{{ item.color }}</dd></div>{% endif %}
+            {% if item.brand %}<div><dt>Brand</dt><dd>{{ item.brand }}</dd></div>{% endif %}
+            {% if item.condition %}<div><dt>Condition</dt><dd>{{ item.condition }}</dd></div>{% endif %}
+            {% if item.identifying_features %}<div><dt>Identifying features</dt><dd>{{ item.identifying_features }}</dd></div>{% endif %}
+            {% if item.additional_notes %}<div><dt>Additional notes</dt><dd>{{ item.additional_notes }}</dd></div>{% endif %}
+        </dl>
+    </article>
+    <article class="admin-card detail-info-card">
+        <div class="card-heading"><div><h2>Reported by</h2><p>Student reporter</p></div></div>
+        <a class="reporter-profile" href="{% url 'admin_student_detail' item.student_id %}"><span class="detail-avatar">{{ item.student.name|first|upper }}</span><span><strong>{{ item.student.name }}</strong><small>{{ item.student.roll_number }}</small></span><i class="bi bi-arrow-up-right"></i></a>
+        <dl class="info-list"><div><dt>Email</dt><dd><a href="mailto:{{ item.student.email }}">{{ item.student.email }}</a></dd></div><div><dt>Department</dt><dd>{{ item.student.department }}</dd></div></dl>
+    </article>
+</section>
+<section class="admin-card detail-info-card section-gap">
+    <div class="card-heading"><div><h2>Claims on this item</h2><p>Recovery requests associated with this report</p></div></div>
+    {% for claim in claims %}<a class="compact-record" href="{% url 'admin_claim_detail' claim.pk %}"><span><strong>{{ claim.student.name }}</strong><small>{{ claim.created_at|date:"M j, Y" }} · {{ claim.claim_description|truncatechars:75 }}</small></span><span class="status-pill status-{{ claim.status|lower }}">{{ claim.status }}</span></a>{% empty %}<div class="empty-inline">No claims have been submitted for this item.</div>{% endfor %}
+</section>
+{% endblock %}

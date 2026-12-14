@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block title %}Search Items | CampusFind{% endblock %}
+
+{% block content %}
+<section class="report-page">
+    <div class="report-form-card">
+        <div class="report-heading">
+            <span class="hero-tag dark-tag">FIND ITEMS</span>
+            <h1>Search Reported Items</h1>
+        </div>
+
+        <form method="get" action="{% url 'item_list' %}">
+            <div class="form-field">
+                <label for="q">Search by name, category, or location</label>
+                <input id="q" type="text" name="q" value="{{ request.GET.q|default:'' }}">
+            </div>
+            <div class="form-grid">
+                <div class="form-field">
+                    <label for="type">Type</label>
+                    <select id="type" name="type">
+                        <option value="">All</option>
+                        <option value="Lost" {% if request.GET.type == 'Lost' %}selected{% endif %}>Lost</option>
+                        <option value="Found" {% if request.GET.type == 'Found' %}selected{% endif %}>Found</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label for="status">Status</label>
+                    <select id="status" name="status">
+                        <option value="">All</option>
+                        <option value="Available" {% if request.GET.status == 'Available' %}selected{% endif %}>Available</option>
+                        <option value="Returned" {% if request.GET.status == 'Returned' %}selected{% endif %}>Returned</option>
+                    </select>
+                </div>
+            </div>
+            <button type="submit" class="report-submit">Search</button>
+        </form>
+    </div>
+</section>
+{% endblock %}

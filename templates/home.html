@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+
+{% block title %}CampusFind | Home{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+    <div class="hero-overlay"></div>
+
+    <div class="hero-content">
+        <span class="hero-tag">CAMPUS LOST & FOUND</span>
+
+        <h1>
+            Lost something?<br>
+            <span>We'll help you find it.</span>
+        </h1>
+
+        <p>
+            Report lost or found items and reconnect your campus
+            community with their belongings.
+        </p>
+
+        <div class="hero-actions">
+            <a href="/report/?type=Lost" class="hero-action">
+                🔎 I Lost Something
+            </a>
+            <a href="/report/?type=Found" class="hero-action">
+                📦 I Found Something
+            </a>
+        </div>
+
+    </div>
+</section>
+
+<section class="stats-section">
+    <div class="stat">
+        <h2>{{ total_items|default:0 }}</h2>
+        <p>Total Items</p>
+    </div>
+
+    <div class="stat">
+        <h2>{{ lost_items|default:0 }}</h2>
+        <p>Lost</p>
+    </div>
+
+    <div class="stat">
+        <h2>{{ found_items|default:0 }}</h2>
+        <p>Found</p>
+    </div>
+</section>
+
+<section class="recent-section container">
+    <form action="{% url 'home' %}" method="get" class="filter-search recent-search">
+        <input type="text" name="q"
+               value="{{ query }}"
+               placeholder="Search for items..."
+               aria-label="Search items">
+        <button type="submit" class="report-btn">Search</button>
+    </form>
+
+    <div class="section-top">
+        <div>
+            <h2>{% if query %}Search Results{% else %}Recent Items{% endif %}</h2>
+            {% if not query %}
+                <p>Recently reported items around your campus</p>
+            {% endif %}
+        </div>
+
+        <a href="/items/" class="view-all">View All →</a>
+    </div>
+
+    <div class="recent-grid">
+        {% for item in recent_items %}
+            <article class="recent-card">
+                <div class="item-image">
+                    <span class="item-badge {% if item.item_type == 'Found' %}badge-found{% endif %}">
+                        {{ item.item_type }}
+                    </span>
+
+                    {% if item.image %}
+                        <img class="item-photo" src="{{ item.image.url }}" alt="{{ item.item_name }}">
+                    {% else %}
+                        <span class="item-placeholder">📦</span>
+                    {% endif %}
+                </div>
+
+                <div class="recent-card-content">
+                    <h3>{{ item.item_name }}</h3>
+
+                    <p class="item-description">
+                        {{ item.description|truncatewords:12 }}
+                    </p>
+
+                    <div class="item-meta">
+                        <span>⌖ {{ item.location }}</span>
+                        <span>▦ {{ item.item_date|date:"M d, Y" }}</span>
+                    </div>
+
+                    <span class="category-chip">{{ item.category }}</span>
+
+                    <a href="/items/{{ item.id }}/" class="card-link">
+                        View Details →
+                    </a>
+                </div>
+            </article>
+        {% empty %}
+            <div class="empty-state">
+                <div class="empty-icon">📦</div>
+                {% if query %}
+                    <h3>Item not found</h3>
+                    <p>No item matching "{{ query }}" was found. Try another search.</p>
+                    <a href="{% url 'home' %}" class="report-btn">Clear Search</a>
+                {% else %}
+                    <h3>No reports yet</h3>
+                    <p>Be the first to report a lost or found item.</p>
+                    <a href="/report/" class="report-btn">＋ Report an Item</a>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+{% endblock %}

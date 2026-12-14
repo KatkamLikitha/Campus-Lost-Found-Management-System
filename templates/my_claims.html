@@ -1,0 +1,50 @@
+
+{% extends 'base.html' %}
+
+{% block title %}My Claims | CampusFind{% endblock %}
+
+{% block content %}
+
+<section class="container browse-page">
+    <div class="page-heading">
+        <span class="hero-tag dark-tag">RECOVERY REQUESTS</span>
+        <h1>My Claims</h1>
+        <p>Review the claims submitted for lost and found items.</p>
+    </div>
+
+    <div class="claims-list">
+        {% for claim in claims %}
+            <article class="claim-card">
+                <div class="claim-header">
+                    <div>
+                        <h3>{{ claim.item.item_name }}</h3>
+                        <p>{{ claim.claim_description }}</p>
+                    </div>
+
+                    <span class="claim-status">
+                        {{ claim.status }}
+                    </span>
+                </div>
+
+                <div class="claim-meta">
+                    <span>Student: {{ claim.student.name }}</span>
+                    <span>Contact: {{ claim.contact_number }}</span>
+                    <span>Item type: {{ claim.item.item_type }}</span>
+                </div>
+
+                <a href="/items/{{ claim.item.id }}/" class="card-link">
+                    View Item Details →
+                </a>
+            </article>
+        {% empty %}
+            <div class="empty-state">
+                <div class="empty-icon">📋</div>
+                <h3>No claims submitted yet</h3>
+                <p>Browse the items list and submit a claim when you find your belongings.</p>
+                <a href="/items/" class="report-btn">Browse Items</a>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+{% endblock %}

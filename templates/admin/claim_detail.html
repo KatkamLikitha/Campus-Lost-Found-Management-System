@@ -1,0 +1,38 @@
+{% extends 'admin/admin_base.html' %}
+
+{% block title %}Claim #{{ claim.pk }} | CampusFind Admin{% endblock %}
+{% block breadcrumb %}<a href="{% url 'admin_claims' %}">Claims</a> / Claim #{{ claim.pk }}{% endblock %}
+
+{% block admin_content %}
+<a class="back-to-list" href="{% url 'admin_claims' %}"><i class="bi bi-arrow-left"></i> Back to claims</a>
+<header class="page-title-row">
+    <div><span class="eyebrow">CLAIM #{{ claim.pk }}</span><h1>Claim details</h1><p>Submitted {{ claim.created_at|date:"F j, Y, g:i A" }}.</p></div>
+    <span class="status-pill status-{{ claim.status|lower }}">{{ claim.status }}</span>
+</header>
+<section class="detail-panels">
+    <article class="admin-card detail-info-card">
+        <div class="card-heading"><div><h2>Student information</h2><p>Claim submitted by</p></div></div>
+        <a class="reporter-profile" href="{% url 'admin_student_detail' claim.student_id %}"><span class="detail-avatar">{{ claim.student.name|first|upper }}</span><span><strong>{{ claim.student.name }}</strong><small>{{ claim.student.roll_number }}</small></span><i class="bi bi-arrow-up-right"></i></a>
+        <dl class="info-list"><div><dt>Email</dt><dd><a href="mailto:{{ claim.student.email }}">{{ claim.student.email }}</a></dd></div><div><dt>Department</dt><dd>{{ claim.student.department }}</dd></div><div><dt>Contact for claim</dt><dd><a href="tel:{{ claim.contact_number }}">{{ claim.contact_number }}</a></dd></div></dl>
+    </article>
+    <article class="admin-card detail-info-card">
+        <div class="card-heading"><div><h2>Item information</h2><p>The item being claimed</p></div><span class="status-pill status-{{ claim.item.status|slugify }}">{{ claim.item.status }}</span></div>
+        <a class="item-detail-link" href="{% url 'admin_item_detail' claim.item_id %}"><strong>{{ claim.item.item_name }}</strong><i class="bi bi-arrow-up-right"></i></a>
+        <dl class="info-list"><div><dt>Category</dt><dd>{{ claim.item.category }}</dd></div><div><dt>Type</dt><dd>{{ claim.item.item_type }}</dd></div><div><dt>Location</dt><dd>{{ claim.item.location }}</dd></div><div><dt>Reported by</dt><dd>{{ claim.item.student.name }}</dd></div></dl>
+    </article>
+</section>
+<section class="admin-card detail-info-card section-gap claim-description-card">
+    <div class="card-heading"><div><h2>Claim description</h2><p>Ownership details provided by the student</p></div></div>
+    <p>{{ claim.claim_description|linebreaksbr }}</p>
+    {% if claim.status == 'Pending' %}
+        <div class="claim-review-actions">
+            <form method="post" action="{% url 'update_claim' claim.pk %}" data-confirm="Approve this claim? This will mark the item as returned and reject other pending claims for it.">
+                {% csrf_token %}<input type="hidden" name="action" value="approve"><button class="btn btn-gradient" type="submit"><i class="bi bi-check2"></i> Approve claim</button>
+            </form>
+            <form method="post" action="{% url 'update_claim' claim.pk %}" data-confirm="Reject this claim?">
+                {% csrf_token %}<input type="hidden" name="action" value="reject"><button class="btn btn-outline-danger" type="submit"><i class="bi bi-x-lg"></i> Reject claim</button>
+            </form>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

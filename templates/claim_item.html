@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}Claim {{ item.item_name }} | CampusFind{% endblock %}
+
+{% block content %}
+<section class="claim-page container">
+    <a href="{% url 'item_detail' item.id %}" class="claim-back-link">← Back to item</a>
+
+    <header class="claim-page-heading">
+        <span class="hero-tag dark-tag">RECOVER YOUR BELONGINGS</span>
+        <h1>Submit an item claim</h1>
+        <p>Tell us why this item belongs to you. Our team will review your claim.</p>
+    </header>
+
+    <div class="claim-layout">
+        <aside class="claim-item-card">
+            <span class="claim-card-label">ITEM YOU'RE CLAIMING</span>
+            <h2>{{ item.item_name }}</h2>
+            {% if item.description %}
+                <p class="claim-item-description">{{ item.description }}</p>
+            {% endif %}
+            <dl class="claim-item-details">
+                <div>
+                    <dt>Category</dt>
+                    <dd>{{ item.category }}</dd>
+                </div>
+                <div>
+                    <dt>Last seen at</dt>
+                    <dd>{{ item.location }}</dd>
+                </div>
+                <div>
+                    <dt>Listing type</dt>
+                    <dd>{{ item.item_type }}</dd>
+                </div>
+                <div>
+                    <dt>Status</dt>
+                    <dd><span class="claim-item-status">{{ item.status }}</span></dd>
+                </div>
+            </dl>
+            <p class="claim-review-note">Only submit a claim if you can provide details that help verify ownership.</p>
+        </aside>
+
+        <div class="claim-form-card">
+            <h2>Your claim details</h2>
+            <p class="claim-form-intro">Include specific information that can help confirm this item is yours.</p>
+
+            {% if item.status == 'Available' %}
+                <form method="post" class="claim-form">
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}
+                        <div class="field-error" role="alert">{{ form.non_field_errors }}</div>
+                    {% endif %}
+                    {% for field in form %}
+                        <div class="claim-form-field">
+                            {{ field.label_tag }}
+                            {{ field }}
+                            {% for error in field.errors %}
+                                <span class="field-error" role="alert">{{ error }}</span>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+                    <div class="claim-form-actions">
+                        <button type="submit" class="btn btn-primary">Submit claim</button>
+                        <a href="{% url 'item_detail' item.id %}" class="btn btn-light">Cancel</a>
+                    </div>
+                </form>
+            {% else %}
+                <div class="message warning" role="status">
+                    This item is no longer available to claim.
+                </div>
+                <a href="{% url 'item_detail' item.id %}" class="btn btn-light">Back to item</a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

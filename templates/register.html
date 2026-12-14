@@ -1,0 +1,41 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Student Registration | CampusFind{% endblock %}
+
+{% block content %}
+
+<section class="report-page">
+    <div class="report-form-card">
+        <div class="report-heading">
+            <span class="hero-tag dark-tag">JOIN YOUR CAMPUS COMMUNITY</span>
+            <h1>Student Registration</h1>
+            <p>Register your details to report items and submit claims.</p>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+
+            {% for field in form %}
+                <div class="form-field">
+                    {{ field.label_tag }}
+                    {{ field }}
+
+                    {% for error in field.errors %}
+                        <span class="field-error">{{ error }}</span>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+
+            {% if form.non_field_errors %}
+                <div class="field-error">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <button type="submit" class="report-submit">
+                Register Student
+            </button>
+        </form>
+    </div>
+</section>
+
+{% endblock %}

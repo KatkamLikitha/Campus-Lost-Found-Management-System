@@ -1,0 +1,81 @@
+{% extends 'admin/admin_base.html' %}
+
+{% block title %}Reports & Analytics | CampusFind Admin{% endblock %}
+{% block breadcrumb %}Analytics{% endblock %}
+
+{% block admin_content %}
+<header class="page-title-row">
+    <div><span class="eyebrow">DATA &amp; INSIGHTS</span><h1>Reports &amp; analytics</h1><p>Live trends based on campus item reports and claims.</p></div>
+    <span class="page-count">{{ total_items }} total item reports</span>
+</header>
+<section class="analytics-grid">
+    <article class="admin-card chart-card">
+        <div class="card-heading"><div><h2>Lost vs. found</h2><p>All reported items by type</p></div></div>
+        <div class="analytics-chart-body">
+            <div class="analytics-donut {% if not total_items %}analytics-donut-empty{% endif %}"
+                 {% if total_items %}style="background: conic-gradient(#7055e8 0 {{ lost_percentage }}%, #a995f7 {{ lost_percentage }}% 100%);"{% endif %}
+                 role="img" aria-label="{{ lost_items }} lost items and {{ found_items }} found items">
+                <div class="analytics-donut-hole"><strong>{{ total_items }}</strong><span>items</span></div>
+            </div>
+            <div class="analytics-legend">
+                <div class="analytics-legend-row">
+                    <span class="analytics-legend-dot legend-lost"></span><span>Lost</span><strong>{{ lost_items }}</strong>
+                </div>
+                <div class="analytics-legend-row">
+                    <span class="analytics-legend-dot legend-found"></span><span>Found</span><strong>{{ found_items }}</strong>
+                </div>
+            </div>
+        </div>
+    </article>
+    <article class="admin-card chart-card">
+        <div class="card-heading"><div><h2>Claim outcomes</h2><p>Current claim status distribution</p></div></div>
+        <div class="analytics-chart-body">
+            <div class="analytics-donut {% if not claim_total %}analytics-donut-empty{% endif %}"
+                 {% if claim_total %}style="background: conic-gradient(#f4b740 0 {{ claim_percentages.Pending }}%, #39b980 {{ claim_percentages.Pending }}% {{ pending_approved_end }}%, #ed7180 {{ pending_approved_end }}% 100%);"{% endif %}
+                 role="img" aria-label="{{ claim_total }} claims by status">
+                <div class="analytics-donut-hole"><strong>{{ claim_total }}</strong><span>claims</span></div>
+            </div>
+            <div class="analytics-legend">
+                <div class="analytics-legend-row">
+                    <span class="analytics-legend-dot legend-pending"></span><span>Pending</span><strong>{{ claim_counts.Pending|default:0 }}</strong>
+                </div>
+                <div class="analytics-legend-row">
+                    <span class="analytics-legend-dot legend-approved"></span><span>Approved</span><strong>{{ claim_counts.Approved|default:0 }}</strong>
+                </div>
+                <div class="analytics-legend-row">
+                    <span class="analytics-legend-dot legend-rejected"></span><span>Rejected</span><strong>{{ claim_counts.Rejected|default:0 }}</strong>
+                </div>
+            </div>
+        </div>
+    </article>
+    <article class="admin-card chart-card chart-wide">
+        <div class="card-heading"><div><h2>Monthly item reports</h2><p>Lost and found reports over the last six months</p></div></div>
+        <div class="monthly-chart" role="img" aria-label="Monthly lost and found reports over the last six months">
+            <div class="monthly-chart-plot">
+                {% for month in monthly_items %}
+                    <div class="monthly-chart-column">
+                        <div class="monthly-chart-bars">
+                            <span class="monthly-bar monthly-bar-lost" style="height: {{ month.lost_height }}%;" title="{{ month.title }}: {{ month.lost }} lost"></span>
+                            <span class="monthly-bar monthly-bar-found" style="height: {{ month.found_height }}%;" title="{{ month.title }}: {{ month.found }} found"></span>
+                        </div>
+                        <span class="monthly-chart-label" title="{{ month.title }}">{{ month.label }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+            <div class="analytics-legend monthly-chart-legend">
+                <div class="analytics-legend-row">
+                    <span class="analytics-legend-dot legend-lost"></span><span>Lost</span>
+                </div>
+                <div class="analytics-legend-row">
+                    <span class="analytics-legend-dot legend-found"></span><span>Found</span>
+                </div>
+            </div>
+        </div>
+    </article>
+    <article class="admin-card returned-summary">
+        <div class="returned-summary-icon"><i class="bi bi-box2-heart-fill"></i></div>
+        <div><span>Successfully returned</span><strong>{{ returned_items }}</strong><small>Items reunited with their owners</small></div>
+        <a href="{% url 'admin_items' %}?status=Returned" aria-label="View returned items"><i class="bi bi-arrow-up-right"></i></a>
+    </article>
+</section>
+{% endblock %}

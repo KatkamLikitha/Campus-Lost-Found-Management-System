@@ -1,0 +1,25 @@
+{% extends 'admin/admin_base.html' %}
+
+{% block title %}Search | CampusFind Admin{% endblock %}
+{% block breadcrumb %}Search{% endblock %}
+
+{% block admin_content %}
+<header class="page-title-row"><div><span class="eyebrow">GLOBAL SEARCH</span><h1>Search CampusFind</h1><p>Search students, item reports, and submitted claims.</p></div></header>
+<form class="admin-card global-search-page" method="get">
+    <i class="bi bi-search"></i><input type="search" name="q" value="{{ query }}" placeholder="Enter a student, item, roll number, or claim..." autofocus>
+    <button class="btn btn-gradient" type="submit">Search</button>
+</form>
+{% if query %}
+<div class="search-results-grid">
+    <section class="admin-card detail-info-card"><div class="card-heading"><div><h2>Students</h2><p>Matching student profiles</p></div></div>
+        {% for student in students %}<a class="compact-record" href="{% url 'admin_student_detail' student.pk %}"><span><strong>{{ student.name }}</strong><small>{{ student.roll_number }} · {{ student.email }}</small></span><i class="bi bi-arrow-up-right"></i></a>{% empty %}<div class="empty-inline">No matching students.</div>{% endfor %}
+    </section>
+    <section class="admin-card detail-info-card"><div class="card-heading"><div><h2>Items</h2><p>Matching item reports</p></div></div>
+        {% for item in items %}<a class="compact-record" href="{% url 'admin_item_detail' item.pk %}"><span><strong>{{ item.item_name }}</strong><small>{{ item.item_type }} · {{ item.category }} · {{ item.student.name }}</small></span><i class="bi bi-arrow-up-right"></i></a>{% empty %}<div class="empty-inline">No matching items.</div>{% endfor %}
+    </section>
+    <section class="admin-card detail-info-card"><div class="card-heading"><div><h2>Claims</h2><p>Matching recovery requests</p></div></div>
+        {% for claim in claims %}<a class="compact-record" href="{% url 'admin_claim_detail' claim.pk %}"><span><strong>{{ claim.item.item_name }} · {{ claim.student.name }}</strong><small>{{ claim.claim_description|truncatechars:72 }}</small></span><span class="status-pill status-{{ claim.status|lower }}">{{ claim.status }}</span></a>{% empty %}<div class="empty-inline">No matching claims.</div>{% endfor %}
+    </section>
+</div>
+{% endif %}
+{% endblock %}
